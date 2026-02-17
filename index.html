@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cozy Stitch Crochet Shop</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&amp;family=DM+Sans:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    html, body { height: 100%; margin: 0; }
+    * { box-sizing: border-box; }
+    .font-display { font-family: 'Playfair Display', Georgia, serif; }
+    .font-body { font-family: 'DM Sans', sans-serif; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes cartBounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.25); }
+    }
+    .anim-fade { animation: fadeIn 0.5s ease both; }
+    .anim-slide { animation: slideUp 0.45s ease both; }
+    .cart-bounce { animation: cartBounce 0.35s ease; }
+
+    .product-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+    }
+    .product-card img {
+      transition: transform 0.5s ease;
+    }
+    .product-card:hover img {
+      transform: scale(1.05);
+    }
+
+    .btn-primary {
+      transition: all 0.25s ease;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .toast-enter {
+      animation: slideUp 0.3s ease both;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #c9a87c; border-radius: 3px; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full font-body">
+  <div id="app" class="h-full w-full overflow-auto" style="background-color: #faf6f1;"><!-- Toast -->
+   <div id="toast" class="fixed top-4 right-4 z-50 hidden"></div><!-- Banner -->
+   <div id="banner-bar" class="w-full text-center py-2 text-xs tracking-widest uppercase font-body" style="background-color: #3d2e1e; color: #faf6f1;"><span id="banner-text">✨ Free shipping on orders over $75 ✨</span>
+   </div><!-- Header -->
+   <header class="w-full" style="background-color: #faf6f1; border-bottom: 1px solid #e8ddd0;">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+     <div class="flex items-center gap-3">
+      <img src="./images/logo.png"
+        alt="Crocheté Logo"
+        style="width:60px; height:60px; object-fit:contain;">
+
+      <div>
+       <h1 id="shop-name" class="font-display text-xl font-bold leading-tight" style="color: #3d2e1e;">Crocheté</h1>
+       <p id="tagline" class="text-xs tracking-wider uppercase" style="color: #a08c72;">Handmade with love ♡♡♡</p>
+      </div>
+     </div>
+     <nav class="hidden md:flex items-center gap-6"><button onclick="showView('shop')" class="text-sm font-medium hover:opacity-70 transition-opacity" style="color: #3d2e1e;">Shop</button> <button onclick="showView('shop')" class="text-sm font-medium hover:opacity-70 transition-opacity" style="color: #3d2e1e;">New Arrivals</button> <button onclick="showView('cart')" class="relative flex items-center gap-1 text-sm font-medium hover:opacity-70 transition-opacity" style="color: #3d2e1e;">
+        <div class="hidden md:block">
+          <input type="text"
+                id="search-input"
+                placeholder="Search products..."
+                onkeyup="searchProducts()"
+                class="px-3 py-1 rounded-full text-sm border"
+                style="border-color:#e8ddd0;">
+          </div>
+ 
+      <svg id="cart-icon" width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="#3d2e1e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" /> <line x1="3" y1="6" x2="21" y2="6" /> <path d="M16 10a4 4 0 01-8 0" />
+       </svg><span id="cart-count" class="absolute -top-2 -right-3 w-5 h-5 rounded-full text-xs flex items-center justify-center font-semibold" style="background-color: #c9a87c; color: #fff; display: none;">0</span> </button>
+       <button onclick="showView('wishlist')" class="relative">
+          ❤️
+          <span id="wishlist-count"
+                class="absolute -top-2 -right-3 w-5 h-5 rounded-full text-xs flex items-center justify-center"
+                style="background:#c9a87c;color:white;display:none;">0</span>
+        </button>
+
+      </nav><!-- Mobile nav -->
+     <div class="flex md:hidden items-center gap-3"><button onclick="showView('cart')" class="relative" style="color: #3d2e1e;">
+       <svg width="22" height="22" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" /> <line x1="3" y1="6" x2="21" y2="6" /> <path d="M16 10a4 4 0 01-8 0" />
+       </svg><span id="cart-count-mobile" class="absolute -top-2 -right-3 w-5 h-5 rounded-full text-xs flex items-center justify-center font-semibold" style="background-color: #c9a87c; color: #fff; display: none;">0</span> </button>
+     </div>
+    </div>
+   </header>
+   
+   <!-- Main Content -->
+   <main id="main-content" class="w-full">
+    
+    <!-- SHOP VIEW -->
+    <section id="view-shop" class="max-w-6xl mx-auto px-4 py-8">
+      <!-- HERO SECTION -->
+      <div class="relative rounded-3xl overflow-hidden mb-10"
+          style="background: linear-gradient(135deg,#f5e6d3,#e8ddd0);">
+
+        <div class="grid grid-cols-1 md:grid-cols-2 items-center">
+
+          <!-- Left Content -->
+          <div class="p-8 md:p-12">
+
+            <h1 class="font-display text-4xl md:text-5xl font-bold mb-4"
+                style="color:#3d2e1e;">
+              Handmade Crochet
+              <br>
+              Crafted with Love
+            </h1>
+
+            <p class="text-lg mb-6"
+              style="color:#6b5d4f;">
+              Discover unique handmade crochet bags, gifts, home décor, and accessories made with premium yarn and care.
+            </p>
+
+            <button onclick="document.getElementById('product-grid').scrollIntoView({behavior:'smooth'})"
+                    class="btn-primary px-6 py-3 rounded-full font-semibold"
+                    style="background-color:#3d2e1e;color:white;">
+              Shop Now
+            </button>
+
+          </div>
+
+          <!-- Right Image -->
+          <div class="flex justify-center p-6">
+            <img src="images/hero.png"
+                alt="Crochet "
+                style="max-height:320px; object-fit:contain;">
+          </div>
+
+        </div>
+
+      </div>
+
+     <div class="text-center mb-10 anim-fade">
+      <h2 class="font-display text-3xl md:text-4xl font-bold mb-2" style="color: #3d2e1e;">Our Collection</h2>
+      <p class="text-sm" style="color: #a08c72;">Each piece is handcrafted with premium yarn &amp; lots of love</p>
+     </div><!-- Category Filter -->
+     <div class="flex flex-wrap justify-center gap-2 mb-8 anim-fade" style="animation-delay: 0.1s;"><button onclick="filterCategory('all')" data-cat="all" class="cat-btn px-4 py-2 rounded-full text-sm font-medium transition-all" style="background-color: #3d2e1e; color: #faf6f1;">All</button> <button onclick="filterCategory('key chains')" data-cat="key chains" class="cat-btn px-4 py-2 rounded-full text-sm font-medium transition-all" style="background-color: #e8ddd0; color: #3d2e1e;">Key chains</button> <button onclick="filterCategory('accessories')" data-cat="accessories" class="cat-btn px-4 py-2 rounded-full text-sm font-medium transition-all" style="background-color: #e8ddd0; color: #3d2e1e;">Accessories</button> <button onclick="filterCategory('home')" data-cat="home" class="cat-btn px-4 py-2 rounded-full text-sm font-medium transition-all" style="background-color: #e8ddd0; color: #3d2e1e;">Home Decor</button> <button onclick="filterCategory('gifts')" data-cat="gifts" class="cat-btn px-4 py-2 rounded-full text-sm font-medium transition-all" style="background-color: #e8ddd0; color: #3d2e1e;">Gifting</button>
+     </div><!-- Product Grid -->
+     <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+    
+    <!-- PRODUCT DETAIL VIEW -->
+    <section id="view-detail" class="max-w-5xl mx-auto px-4 py-8 hidden"><button onclick="goBack()" class="flex items-center gap-2 mb-6 text-sm font-medium hover:opacity-70 transition-opacity anim-fade" style="color: #a08c72;">
+      <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+       <polyline points="15 18 9 12 15 6" />
+      </svg> Back to Shop </button>
+     <div id="detail-content" class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12"></div>
+    </section>
+    
+    <!-- CART VIEW -->
+    <section id="view-cart" class="max-w-3xl mx-auto px-4 py-8 hidden"><button onclick="goBack()" class="flex items-center gap-2 mb-6 text-sm font-medium hover:opacity-70 transition-opacity anim-fade" style="color: #a08c72;">
+      <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+       <polyline points="15 18 9 12 15 6" />
+      </svg> Continue Shopping </button>
+     <h2 class="font-display text-3xl font-bold mb-6 anim-fade" style="color: #3d2e1e;">Your Cart</h2>
+     <div id="cart-items"></div>
+     <div id="cart-summary" class="hidden mt-6 p-6 rounded-2xl anim-slide" style="background-color: #fff; border: 1px solid #e8ddd0;"></div>
+     <div id="cart-empty" class="text-center py-16 anim-fade">
+      <div class="text-5xl mb-4">
+       🧶
+      </div>
+      <p class="font-display text-xl mb-2" style="color: #3d2e1e;">Your cart is empty</p>
+      <p class="text-sm mb-6" style="color: #a08c72;">Add some handmade goodies to get started!</p><button onclick="showView('shop')" class="btn-primary px-6 py-3 rounded-full text-sm font-semibold" style="background-color: #c9a87c; color: #fff;">Browse Collection</button>
+     </div>
+    </section>
+
+      <!--View Wishlist-->
+    <section id="view-wishlist" class="max-w-4xl mx-auto px-4 py-8 hidden">
+        <h2 class="font-display text-3xl font-bold mb-6">Your Wishlist</h2>
+        <div id="wishlist-items"></div>
+    </section>
+
+   </main><!-- Footer -->
+   <footer class="w-full mt-12 py-8 text-center" style="background-color: #3d2e1e; color: #a08c72;">
+    <p class="text-xs tracking-wider uppercase">© 2026 Crocheté — Handmade with L♡VE</p>
+   </footer>
+  </div>
+  <script>
+    // ===== PRODUCT DATA =====
+    const products = [
+      {
+        id: 1, name: "Tulip Bouquet", price: 39.00, category: "gifts",
+        description: "A beautifully handcrafted crochet tulip bouquet designed to last forever. Made with soft premium yarn and detailed stitching, this bouquet makes a thoughtful gift for birthdays, anniversaries, or home décor.",
+        colors: ["Pink", "Yellow", "Mixed Pastel"],
+        sizes: ["Small Bundle", "Medium Bundle", "Large Bundle"],
+        badge: "Bestseller",
+        emoji: "🌷",
+        gradient: "linear-gradient(135deg, #fbe7e7, #f5c6d6)"
+      },
+
+      {
+        id: 2, name: "Guitar Key Chain", price: 29.00, category: "key chains",
+        description: "A stylish crochet guitar keychain crafted with fine yarn and intricate detailing. Perfect for music lovers and a great personalized gift accessory.",
+        colors: ["Black", "Brown", "Classic Wood"],
+        sizes: ["Standard"],
+        badge: "",
+        emoji: "🎸",
+        gradient: "linear-gradient(135deg, #e8ddd0, #c9b89e)"
+      },
+
+      {
+        id: 3, name: "Home Accessory", price: 19.00, category: "home",
+        description: "A charming handmade crochet décor piece designed to add warmth and personality to your living space. Lightweight, durable, and easy to style anywhere.",
+        colors: ["Beige", "White", "Pastel"],
+        sizes: ["Small", "Medium"],
+        badge: "",
+        emoji: "🏡",
+        gradient: "linear-gradient(135deg, #f5e6d3, #dfc8b3)"
+      },
+
+      {
+        id: 4, name: "Orange Watermelon Muskmelon", price: 30.00, category: "key chains",
+        description: "A fun and vibrant fruit-inspired crochet keychain that adds a playful touch to your keys or bags. Carefully stitched with colorful yarn for a realistic look.",
+        colors: ["Orange", "Red", "Green"],
+        sizes: ["Mini"],
+        badge: "Popular",
+        emoji: "🍉",
+        gradient: "linear-gradient(135deg, #ffe0b2, #ffcc80)"
+      },
+
+      {
+        id: 5, name: "Pinky Charms", price: 60.00, category: "key chains",
+        description: "Delicate pink crochet charms designed to brighten your accessories. Each charm is handcrafted with precision and soft yarn texture.",
+        colors: ["Soft Pink", "Hot Pink"],
+        sizes: ["Standard"],
+        badge: "",
+        emoji: "💗",
+        gradient: "linear-gradient(135deg, #ffd1dc, #f8b6c1)"
+      },
+
+      {
+        id: 6, name: "Sunflower Bag", price: 49.00, category: "accessories",
+        description: "A stunning sunflower-themed crochet bag made with durable yarn and vibrant detailing. Perfect for casual outings and summer styling.",
+        colors: ["Yellow & Brown", "Pastel Yellow"],
+        sizes: ["Standard Tote"],
+        badge: "New",
+        emoji: "🌻",
+        gradient: "linear-gradient(135deg, #fff3c4, #f4d03f)"
+      },
+
+      {
+        id: 7, name: "Lily Flower", price: 20.00, category: "key chains",
+        description: "A delicate crochet lily flower keychain crafted with soft yarn and detailed petals. A meaningful handmade gift option.",
+        colors: ["White", "Pink"],
+        sizes: ["Mini"],
+        badge: "",
+        emoji: "🌸",
+        gradient: "linear-gradient(135deg, #fbeff5, #f5c6d6)"
+      },
+
+      {
+        id: 8, name: "Yarn to Cactus", price: 50.00, category: "home",
+        description: "A cute crochet cactus décor piece that adds greenery to your space without maintenance. Perfect for desks and shelves.",
+        colors: ["Green", "Dark Green"],
+        sizes: ["Small Pot", "Medium Pot"],
+        badge: "",
+        emoji: "🌵",
+        gradient: "linear-gradient(135deg, #d5f5e3, #a9dfbf)"
+      },
+
+      {
+        id: 9, name: "Chicken Chef", price: 30.00, category: "home",
+        description: "A fun crochet chicken chef plush designed with adorable detailing. Adds charm and personality to kitchen décor.",
+        colors: ["White", "Brown"],
+        sizes: ["Small", "Medium"],
+        badge: "Cute Pick",
+        emoji: "🐔",
+        gradient: "linear-gradient(135deg, #fff8e1, #ffe0b2)"
+      },
+
+      {
+        id: 10, name: "Crochet Bag", price: 40.00, category: "accessories",
+        description: "A versatile handmade crochet bag designed for daily use. Durable stitching and stylish design make it both practical and elegant.",
+        colors: ["Cream", "Brown", "Black"],
+        sizes: ["Medium"],
+        badge: "",
+        emoji: "👜",
+        gradient: "linear-gradient(135deg, #f0e4d7, #d6c4af)"
+      },
+
+      {
+        id: 11, name: "Avocado Pattern", price: 30.00, category: "key chains",
+        description: "A playful avocado-themed crochet keychain that brings a trendy and fun touch to your accessories.",
+        colors: ["Green", "Light Green"],
+        sizes: ["Mini"],
+        badge: "",
+        emoji: "🥑",
+        gradient: "linear-gradient(135deg, #d4efdf, #a9dfbf)"
+      },
+
+      {
+        id: 12, name: "Flower Wall Art", price: 50.00, category: "home",
+        description: "Elegant crochet floral wall art crafted with detailed patterns. A unique decorative piece that enhances any room.",
+        colors: ["Pastel Mix", "Neutral"],
+        sizes: ["Medium", "Large"],
+        badge: "",
+        emoji: "🖼️",
+        gradient: "linear-gradient(135deg, #f5e6d3, #e8d5c4)"
+      },
+
+      {
+        id: 13, name: "Floral Granny Square", price: 70.00, category: "home",
+        description: "A beautifully detailed granny square crochet design made with vibrant floral patterns. Perfect for cushions or décor.",
+        colors: ["Multi Color", "Earth Tone"],
+        sizes: ["Standard"],
+        badge: "Premium",
+        emoji: "🌼",
+        gradient: "linear-gradient(135deg, #f0e4d7, #d6c4af)"
+      },
+
+      {
+        id: 14, name: "Floral Drawstring Bag", price: 40.00, category: "accessories",
+        description: "A charming crochet drawstring bag with floral patterns, ideal for everyday essentials.",
+        colors: ["Pink", "Lavender"],
+        sizes: ["Small", "Medium"],
+        badge: "",
+        emoji: "🎀",
+        gradient: "linear-gradient(135deg, #fbeff5, #f5c6d6)"
+      },
+
+      {
+        id: 15, name: "Red Bow Clutch Bag", price: 50.00, category: "accessories",
+        description: "A stylish crochet clutch bag featuring a bold red bow detail. Perfect for festive occasions.",
+        colors: ["Red", "Maroon"],
+        sizes: ["Standard"],
+        badge: "Trending",
+        emoji: "🎀",
+        gradient: "linear-gradient(135deg, #f8d7da, #e74c3c)"
+      },
+
+      {
+        id: 17, name: "Cherry Blossom Tree", price: 80.00, category: "home",
+        description: "A handcrafted crochet cherry blossom tree décor piece designed with delicate floral detailing.",
+        colors: ["Pink Blossom", "White Blossom"],
+        sizes: ["Medium", "Large"],
+        badge: "Premium",
+        emoji: "🌸",
+        gradient: "linear-gradient(135deg, #fdeff9, #f9c6d9)"
+      },
+
+      {
+        id: 18, name: "Floral Curtain", price: 30.00, category: "home",
+        description: "Lightweight crochet floral curtain designed to add a soft, elegant touch to windows.",
+        colors: ["White", "Cream"],
+        sizes: ["Standard Length"],
+        badge: "",
+        emoji: "🪟",
+        gradient: "linear-gradient(135deg, #f5f5f5, #e8ddd0)"
+      },
+
+      {
+        id: 19, name: "Hanging Basket", price: 40.00, category: "home",
+        description: "A sturdy crochet hanging basket ideal for storing small items or plants.",
+        colors: ["Natural", "Brown"],
+        sizes: ["Small", "Medium"],
+        badge: "",
+        emoji: "🧺",
+        gradient: "linear-gradient(135deg, #f0e4d7, #d2c3b0)"
+      },
+
+      {
+        id: 20, name: "Crochet Bookmark", price: 30.00, category: "accessories",
+        description: "A delicate crochet bookmark crafted for book lovers. Lightweight and beautifully patterned.",
+        colors: ["White", "Pink", "Blue"],
+        sizes: ["Standard"],
+        badge: "",
+        emoji: "📖",
+        gradient: "linear-gradient(135deg, #f5e6d3, #dfc8b3)"
+      },
+
+      {
+        id: 21, name: "White Flower Bouquet", price: 30.00, category: "gifts",
+        description: "A timeless handmade crochet white flower bouquet symbolizing elegance and purity. Crafted with soft premium yarn and detailed petals, it’s a perfect everlasting gift.",
+        colors: ["Pure White", "Ivory"],
+        sizes: ["Small Bundle", "Medium Bundle"],
+        badge: "Elegant Pick",
+        emoji: "💐",
+        gradient: "linear-gradient(135deg, #f9f9f9, #e8e8e8)"
+      },
+
+      {
+        id: 22, name: "Floral Bookmarks", price: 30.00, category: "accessories",
+        description: "Handcrafted crochet floral bookmarks designed for book lovers. Lightweight, delicate, and beautifully patterned to add charm to your reading time.",
+        colors: ["Pink", "Lavender", "Sky Blue"],
+        sizes: ["Standard"],
+        badge: "",
+        emoji: "📚",
+        gradient: "linear-gradient(135deg, #fbeff5, #f5c6d6)"
+      },
+
+      {
+        id: 23, name: "Fingerless Mittens", price: 30.00, category: "accessories",
+        description: "Cozy crochet fingerless mittens designed to keep your hands warm while allowing easy movement. Perfect for chilly days with a stylish touch.",
+        colors: ["Beige", "Grey", "Dusty Rose"],
+        sizes: ["Small", "Medium", "Large"],
+        badge: "Winter Favorite",
+        emoji: "🧤",
+        gradient: "linear-gradient(135deg, #e8ddd0, #d4c5b3)"
+      },
+
+      {
+        id: 24, name: "Cute Bracelets", price: 20.00, category: "gifts",
+        description: "Delicate crochet bracelets made with colorful yarn and charming patterns. A thoughtful handmade gift for friends and loved ones.",
+        colors: ["Pink", "Yellow", "Mint"],
+        sizes: ["Adjustable"],
+        badge: "",
+        emoji: "💫",
+        gradient: "linear-gradient(135deg, #fdeff9, #f9c6d9)"
+      },
+
+      {
+        id: 25, name: "Strawberry Headphones", price: 30.00, category: "accessories",
+        description: "Adorable crochet strawberry headphone covers designed to add a playful and cozy touch to your headphones.",
+        colors: ["Red", "Pink"],
+        sizes: ["Standard"],
+        badge: "Trendy",
+        emoji: "🍓",
+        gradient: "linear-gradient(135deg, #ffe0e0, #ffb3b3)"
+      },
+
+      {
+        id: 26, name: "Floral Phone Cord Cover", price: 20.00, category: "gifts",
+        description: "A beautifully crocheted floral phone cord cover that protects your cable while adding a decorative touch.",
+        colors: ["White", "Pastel Mix"],
+        sizes: ["Standard Length"],
+        badge: "",
+        emoji: "📱",
+        gradient: "linear-gradient(135deg, #f5e6d3, #dfc8b3)"
+      },
+
+      {
+        id: 27, name: "Camera Pattern Keychain", price: 30.00, category: "key chains",
+        description: "A cute crochet camera keychain designed for photography lovers. Compact, detailed, and perfect for daily use.",
+        colors: ["Black", "Brown", "Beige"],
+        sizes: ["Mini"],
+        badge: "",
+        emoji: "📷",
+        gradient: "linear-gradient(135deg, #e8ddd0, #c9b89e)"
+      },
+
+      {
+        id: 28, name: "Crochet Bags", price: 50.00, category: "accessories",
+        description: "Handcrafted crochet bags made with durable yarn and elegant patterns. A stylish and practical accessory for everyday use.",
+        colors: ["Cream", "Brown", "Olive"],
+        sizes: ["Medium", "Large"],
+        badge: "",
+        emoji: "👜",
+        gradient: "linear-gradient(135deg, #f0e4d7, #d6c4af)"
+      },
+
+      {
+        id: 29, name: "Bird Crochet Phone Case", price: 40.00, category: "gifts",
+        description: "A unique crochet phone case featuring a charming bird pattern. Soft, protective, and beautifully handcrafted.",
+        colors: ["Blue", "Yellow"],
+        sizes: ["Standard Phone Size"],
+        badge: "",
+        emoji: "🐦",
+        gradient: "linear-gradient(135deg, #d4efdf, #a9dfbf)"
+      },
+
+      {
+        id: 30, name: "Sunflower Wall Organizer", price: 50.00, category: "home",
+        description: "A bright sunflower-themed crochet wall organizer designed to keep essentials neatly stored while adding cheerful décor.",
+        colors: ["Yellow & Brown"],
+        sizes: ["Standard"],
+        badge: "Home Favorite",
+        emoji: "🌻",
+        gradient: "linear-gradient(135deg, #fff3c4, #f4d03f)"
+      },
+
+      {
+        id: 31, name: "Lavender Bow Bag", price: 40.00, category: "accessories",
+        description: "A soft lavender crochet bag featuring a delicate bow detail. Stylish, feminine, and perfect for casual outings.",
+        colors: ["Lavender", "Pastel Purple"],
+        sizes: ["Medium"],
+        badge: "",
+        emoji: "🎀",
+        gradient: "linear-gradient(135deg, #f3e5f5, #e1bee7)"
+      },
+
+      {
+        id: 32, name: "Rose Bouquet", price: 30.00, category: "gifts",
+        description: "A romantic handmade crochet rose bouquet that never fades. Perfect for anniversaries, celebrations, and heartfelt gifts.",
+        colors: ["Red", "Pink", "White"],
+        sizes: ["Small Bundle", "Large Bundle"],
+        badge: "Romantic Pick",
+        emoji: "🌹",
+        gradient: "linear-gradient(135deg, #fde0dc, #f8bbd0)"
+      },
+
+      {
+        id: 33, name: "USA Crafts", price: 49.00, category: "home",
+        description: "A patriotic-themed crochet décor piece designed with creative detailing and vibrant color combinations.",
+        colors: ["Red", "White", "Blue"],
+        sizes: ["Standard"],
+        badge: "",
+        emoji: "🇺🇸",
+        gradient: "linear-gradient(135deg, #e3f2fd, #bbdefb)"
+      },
+
+      {
+        id: 35, name: "Flower Coasters", price: 40.00, category: "home",
+        description: "Handmade crochet flower coasters designed to protect surfaces while adding a charming decorative touch.",
+        colors: ["Multi Color", "Pastel Mix"],
+        sizes: ["Set of 4", "Set of 6"],
+        badge: "Best Seller",
+        emoji: "🌸",
+        gradient: "linear-gradient(135deg, #fbeff5, #f5c6d6)"
+      }
+
+
+    ];
+
+    // ===== STATE =====
+    let cart = [];
+    let currentView = 'shop';
+    let viewHistory = ['shop'];
+    let activeCategory = 'all';
+
+    // ===== RENDERING =====
+    function renderProducts(filterCat) {
+      const grid = document.getElementById('product-grid');
+      const filtered = filterCat === 'all' ? products : products.filter(p => p.category === filterCat);
+      grid.innerHTML = '';
+
+      filtered.forEach((p, i) => {
+        const card = document.createElement('div');
+        card.className = 'product-card rounded-2xl overflow-hidden cursor-pointer anim-slide';
+        card.style.cssText = `background-color: #fff; border: 1px solid #e8ddd0; animation-delay: ${i * 0.08}s;`;
+        card.onclick = () => showProduct(p.id);
+        card.innerHTML = `
+          <div class="relative overflow-hidden" style="height: 240px; background: ${p.gradient};">
+            <img src="images/id_${p.id}.jpg"
+              class="w-full h-full object-cover"
+              onerror="this.style.display='none'">
+
+            ${p.badge ? `<span class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #3d2e1e; color: #faf6f1;">${p.badge}</span>` : ''}
+          </div>
+          <div class="p-5">
+            <p class="text-xs uppercase tracking-wider mb-1" style="color: #a08c72;">${p.category}</p>
+            <h3 class="font-display text-lg font-semibold mb-2" style="color: #3d2e1e;">${p.name}</h3>
+            <div class="flex items-center justify-between">
+              <span class="text-lg font-bold" style="color: #c9a87c;">$${p.price.toFixed(2)}</span>
+              <button onclick="event.stopPropagation(); quickAdd(${p.id})" class="btn-primary px-4 py-2 rounded-full text-xs font-semibold" style="background-color: #c9a87c; color: #fff;">
+                + Add
+              </button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function showProduct(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      const container = document.getElementById('detail-content');
+      container.innerHTML = `
+        <div class="rounded-2xl overflow-hidden anim-fade" style="background: ${p.gradient}; min-height: 350px;">
+          <div class="h-full flex items-center justify-center py-6">
+            <img src="images/id_${p.id}.jpg"
+                class="max-h-[350px] object-contain rounded-xl"
+                onerror="this.style.display='none'">
+          </div>
+
+        </div>
+        <div class="flex flex-col justify-center anim-slide" style="animation-delay: 0.1s;">
+          ${p.badge ? `<span class="inline-block self-start px-3 py-1 rounded-full text-xs font-semibold mb-3" style="background-color: #3d2e1e; color: #faf6f1;">${p.badge}</span>` : ''}
+          <p class="text-xs uppercase tracking-wider mb-1" style="color: #a08c72;">${p.category}</p>
+          <h2 class="font-display text-3xl font-bold mb-2" style="color: #3d2e1e;">${p.name}</h2>
+          <p class="text-2xl font-bold mb-4" style="color: #c9a87c;">$${p.price.toFixed(2)}</p>
+          <p class="text-sm leading-relaxed mb-6" style="color: #6b5d4f;">${p.description}</p>
+
+          <!-- Color Options -->
+          <div class="mb-4">
+            <label class="block text-xs font-semibold uppercase tracking-wider mb-2" style="color: #3d2e1e;" for="color-select-${p.id}">Color</label>
+            <div id="color-options-${p.id}" class="flex flex-wrap gap-2">
+              ${p.colors.map((c, i) => `<button onclick="selectOption(this, 'color-options-${p.id}')" class="option-btn px-4 py-2 rounded-full text-xs font-medium transition-all ${i === 0 ? 'selected' : ''}" style="${i === 0 ? 'background-color: #3d2e1e; color: #faf6f1;' : 'background-color: #e8ddd0; color: #3d2e1e;'}">${c}</button>`).join('')}
+            </div>
+          </div>
+
+          <!-- Size Options -->
+          <div class="mb-6">
+            <label class="block text-xs font-semibold uppercase tracking-wider mb-2" style="color: #3d2e1e;" for="size-select-${p.id}">Size</label>
+            <div id="size-options-${p.id}" class="flex flex-wrap gap-2">
+              ${p.sizes.map((s, i) => `<button onclick="selectOption(this, 'size-options-${p.id}')" class="option-btn px-4 py-2 rounded-full text-xs font-medium transition-all ${i === 0 ? 'selected' : ''}" style="${i === 0 ? 'background-color: #3d2e1e; color: #faf6f1;' : 'background-color: #e8ddd0; color: #3d2e1e;'}">${s}</button>`).join('')}
+            </div>
+          </div>
+
+          <!-- Quantity -->
+          <div class="mb-6">
+            <label class="block text-xs font-semibold uppercase tracking-wider mb-2" style="color: #3d2e1e;">Quantity</label>
+            <div class="flex items-center gap-3">
+              <button onclick="changeQty(-1)" class="w-9 h-9 rounded-full flex items-center justify-center text-lg font-bold transition-all" style="background-color: #e8ddd0; color: #3d2e1e;">−</button>
+              <span id="detail-qty" class="text-lg font-semibold w-8 text-center" style="color: #3d2e1e;">1</span>
+              <button onclick="changeQty(1)" class="w-9 h-9 rounded-full flex items-center justify-center text-lg font-bold transition-all" style="background-color: #e8ddd0; color: #3d2e1e;">+</button>
+            </div>
+          </div>
+
+          <button onclick="addToCartFromDetail(${p.id})" class="btn-primary w-full py-4 rounded-full text-sm font-semibold tracking-wider uppercase" style="background-color: #3d2e1e; color: #faf6f1;">
+            Add to Cart — $<span id="detail-total">${p.price.toFixed(2)}</span>
+          </button>
+        </div>
+      `;
+      detailQty = 1;
+      currentDetailId = id;
+      showView('detail');
+    }
+
+    let detailQty = 1;
+    let currentDetailId = null;
+
+    function changeQty(delta) {
+      detailQty = Math.max(1, Math.min(10, detailQty + delta));
+      document.getElementById('detail-qty').textContent = detailQty;
+      const p = products.find(x => x.id === currentDetailId);
+      if (p) {
+        document.getElementById('detail-total').textContent = (p.price * detailQty).toFixed(2);
+      }
+    }
+
+    function selectOption(btn, groupId) {
+      const group = document.getElementById(groupId);
+      group.querySelectorAll('.option-btn').forEach(b => {
+        b.style.backgroundColor = '#e8ddd0';
+        b.style.color = '#3d2e1e';
+        b.classList.remove('selected');
+      });
+      btn.style.backgroundColor = '#3d2e1e';
+      btn.style.color = '#faf6f1';
+      btn.classList.add('selected');
+    }
+
+    function quickAdd(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      addToCart(p, 1, p.colors[0], p.sizes[0]);
+    }
+
+    function addToCartFromDetail(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      const colorEl = document.querySelector(`#color-options-${id} .selected`);
+      const sizeEl = document.querySelector(`#size-options-${id} .selected`);
+      const color = colorEl ? colorEl.textContent : p.colors[0];
+      const size = sizeEl ? sizeEl.textContent : p.sizes[0];
+      addToCart(p, detailQty, color, size);
+    }
+
+    function addToCart(product, qty, color, size) {
+      const key = `${product.id}-${color}-${size}`;
+      const existing = cart.find(c => c.key === key);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        cart.push({ key, product, qty, color, size });
+      }
+      updateCartBadge();
+      showToast(`${product.emoji} ${product.name} added to cart!`);
+    }
+
+    function updateCartBadge() {
+      const total = cart.reduce((s, c) => s + c.qty, 0);
+      ['cart-count', 'cart-count-mobile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (total > 0) {
+          el.style.display = 'flex';
+          el.textContent = total;
+          el.classList.remove('cart-bounce');
+          void el.offsetWidth;
+          el.classList.add('cart-bounce');
+        } else {
+          el.style.display = 'none';
+        }
+      });
+    }
+
+    function renderCart() {
+      const itemsEl = document.getElementById('cart-items');
+      const summaryEl = document.getElementById('cart-summary');
+      const emptyEl = document.getElementById('cart-empty');
+
+      if (cart.length === 0) {
+        itemsEl.innerHTML = '';
+        summaryEl.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      summaryEl.classList.remove('hidden');
+      itemsEl.innerHTML = '';
+
+      cart.forEach((item, i) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-4 p-4 mb-3 rounded-xl anim-slide';
+        row.style.cssText = `background-color: #fff; border: 1px solid #e8ddd0; animation-delay: ${i * 0.06}s;`;
+        row.innerHTML = `
+          <div class="w-16 h-16 rounded-lg flex items-center justify-center flex-shrink-0" style="background: ${item.product.gradient};">
+            <img src="images/id_${item.product.id}.jpg"
+              class="w-16 h-16 object-cover rounded-lg"
+              onerror="this.style.display='none'">
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 class="font-display font-semibold text-sm truncate" style="color: #3d2e1e;">${item.product.name}</h4>
+            <p class="text-xs" style="color: #a08c72;">${item.color} · ${item.size}</p>
+          </div>
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <button onclick="updateCartQty('${item.key}', -1)" class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold" style="background-color: #e8ddd0; color: #3d2e1e;">−</button>
+            <span class="text-sm font-semibold w-6 text-center" style="color: #3d2e1e;">${item.qty}</span>
+            <button onclick="updateCartQty('${item.key}', 1)" class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold" style="background-color: #e8ddd0; color: #3d2e1e;">+</button>
+          </div>
+          <div class="text-right flex-shrink-0 w-16">
+            <p class="font-bold text-sm" style="color: #c9a87c;">$${(item.product.price * item.qty).toFixed(2)}</p>
+          </div>
+          <button onclick="removeFromCart('${item.key}')" class="flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center hover:opacity-70 transition-opacity" style="color: #a08c72;" aria-label="Remove ${item.product.name} from cart">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        `;
+        itemsEl.appendChild(row);
+      });
+
+      const subtotal = cart.reduce((s, c) => s + c.product.price * c.qty, 0);
+      const shipping = subtotal >= 75 ? 0 : 6.99;
+      const total = subtotal + shipping;
+
+      summaryEl.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex justify-between text-sm" style="color: #6b5d4f;">
+            <span>Subtotal</span><span>$${subtotal.toFixed(2)}</span>
+          </div>
+          <div class="flex justify-between text-sm" style="color: #6b5d4f;">
+            <span>Shipping</span><span>${shipping === 0 ? '<span style="color: #5a8f5a;">Free!</span>' : '$' + shipping.toFixed(2)}</span>
+          </div>
+          ${shipping > 0 ? `<p class="text-xs" style="color: #a08c72;">Add $${(75 - subtotal).toFixed(2)} more for free shipping</p>` : ''}
+          <div class="h-px" style="background-color: #e8ddd0;"></div>
+          <div class="flex justify-between items-center">
+            <span class="font-display text-lg font-bold" style="color: #3d2e1e;">Total</span>
+            <span class="text-xl font-bold" style="color: #c9a87c;">$${total.toFixed(2)}</span>
+          </div>
+          <button class="btn-primary w-full py-4 rounded-full text-sm font-semibold tracking-wider uppercase mt-4" style="background-color: #3d2e1e; color: #faf6f1;" onclick="showToast('🎉 This is a demo — checkout coming soon!')">
+            Proceed to Checkout
+          </button>
+        </div>
+      `;
+    }
+
+    function updateCartQty(key, delta) {
+      const item = cart.find(c => c.key === key);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(c => c.key !== key);
+      }
+      updateCartBadge();
+      renderCart();
+    }
+
+    function removeFromCart(key) {
+      cart = cart.filter(c => c.key !== key);
+      updateCartBadge();
+      renderCart();
+    }
+
+    // ===== NAVIGATION =====
+    function showView(view) {
+      if (view !== currentView) {
+        viewHistory.push(view);
+      }
+      currentView = view;
+      document.getElementById('view-shop').classList.add('hidden');
+      document.getElementById('view-detail').classList.add('hidden');
+      document.getElementById('view-cart').classList.add('hidden');
+
+      if (view === 'shop') {
+        document.getElementById('view-shop').classList.remove('hidden');
+        renderProducts(activeCategory);
+      } else if (view === 'detail') {
+        document.getElementById('view-detail').classList.remove('hidden');
+      } else if (view === 'cart') {
+        document.getElementById('view-cart').classList.remove('hidden');
+        renderCart();
+      }
+
+      // Scroll to top
+      document.getElementById('app').scrollTop = 0;
+    }
+
+    function goBack() {
+      viewHistory.pop();
+      const prev = viewHistory[viewHistory.length - 1] || 'shop';
+      showView(prev);
+    }
+
+    function filterCategory(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(b => {
+        if (b.dataset.cat === cat) {
+          b.style.backgroundColor = '#3d2e1e';
+          b.style.color = '#faf6f1';
+        } else {
+          b.style.backgroundColor = '#e8ddd0';
+          b.style.color = '#3d2e1e';
+        }
+      });
+      renderProducts(cat);
+    }
+
+    // ===== TOAST =====
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerHTML = `<div class="toast-enter px-5 py-3 rounded-xl shadow-lg text-sm font-medium" style="background-color: #3d2e1e; color: #faf6f1;">${msg}</div>`;
+      toast.classList.remove('hidden');
+      setTimeout(() => { toast.classList.add('hidden'); }, 2500);
+    }
+
+    // ===== ELEMENT SDK =====
+    const defaultConfig = {
+      shop_name: "Cozy Stitch",
+      tagline: "Handmade with love",
+      banner_text: "✨ Free shipping on orders over $75 ✨",
+      background_color: "#faf6f1",
+      surface_color: "#ffffff",
+      text_color: "#3d2e1e",
+      accent_color: "#c9a87c",
+      muted_color: "#a08c72",
+      font_family: "Playfair Display",
+      font_size: 16
+    };
+
+    function applyConfig(config) {
+      const bg = config.background_color || defaultConfig.background_color;
+      const surface = config.surface_color || defaultConfig.surface_color;
+      const text = config.text_color || defaultConfig.text_color;
+      const accent = config.accent_color || defaultConfig.accent_color;
+      const muted = config.muted_color || defaultConfig.muted_color;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      // Text content
+      document.getElementById('shop-name').textContent = config.shop_name || defaultConfig.shop_name;
+      document.getElementById('tagline').textContent = config.tagline || defaultConfig.tagline;
+      document.getElementById('banner-text').textContent = config.banner_text || defaultConfig.banner_text;
+
+      // Background
+      document.getElementById('app').style.backgroundColor = bg;
+
+      // Banner
+      const banner = document.getElementById('banner-bar');
+      banner.style.backgroundColor = text;
+      banner.style.color = bg;
+
+      // Header
+      const header = document.querySelector('header');
+      header.style.backgroundColor = bg;
+      header.style.borderColor = muted + '33';
+
+      // Shop name & tagline colors
+      document.getElementById('shop-name').style.color = text;
+      document.getElementById('tagline').style.color = muted;
+
+      // Cart icon stroke
+      document.querySelectorAll('#cart-icon, header svg').forEach(svg => {
+        svg.setAttribute('stroke', text);
+      });
+
+      // Cart badge
+      ['cart-count', 'cart-count-mobile'].forEach(id => {
+        const el = document.getElementById(id);
+        el.style.backgroundColor = accent;
+      });
+
+      // Footer
+      const footer = document.querySelector('footer');
+      footer.style.backgroundColor = text;
+      footer.style.color = muted;
+
+      // Font
+      const fontStack = `${fontFamily}, Georgia, serif`;
+      document.querySelectorAll('.font-display').forEach(el => {
+        el.style.fontFamily = fontStack;
+      });
+
+      // Font size scaling
+      const base = fontSize;
+      document.querySelectorAll('.font-display.text-3xl, .font-display.text-4xl').forEach(el => {
+        el.style.fontSize = `${base * 2}px`;
+      });
+      document.querySelectorAll('.font-display.text-xl').forEach(el => {
+        el.style.fontSize = `${base * 1.25}px`;
+      });
+      document.querySelectorAll('.font-display.text-lg').forEach(el => {
+        el.style.fontSize = `${base * 1.125}px`;
+      });
+
+      // Nav buttons
+      document.querySelectorAll('header nav button').forEach(btn => {
+        btn.style.color = text;
+      });
+
+      // Category buttons
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === activeCategory) {
+          btn.style.backgroundColor = text;
+          btn.style.color = bg;
+        } else {
+          btn.style.backgroundColor = muted + '22';
+          btn.style.color = text;
+        }
+      });
+
+      // Product cards
+      document.querySelectorAll('.product-card').forEach(card => {
+        card.style.backgroundColor = surface;
+        card.style.borderColor = muted + '33';
+        const catLabel = card.querySelector('p');
+        if (catLabel) catLabel.style.color = muted;
+        const nameEl = card.querySelector('h3');
+        if (nameEl) { nameEl.style.color = text; nameEl.style.fontFamily = fontStack; }
+        const priceEl = card.querySelector('.text-lg.font-bold');
+        if (priceEl) priceEl.style.color = accent;
+        const addBtn = card.querySelector('.btn-primary');
+        if (addBtn) { addBtn.style.backgroundColor = accent; addBtn.style.color = '#fff'; }
+        const badge = card.querySelector('span[class*="absolute"]');
+        if (badge) { badge.style.backgroundColor = text; badge.style.color = bg; }
+      });
+    }
+
+    // SDK init
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          applyConfig(config);
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+            },
+            {
+              get: () => config.accent_color || defaultConfig.accent_color,
+              set: (v) => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }
+            },
+            {
+              get: () => config.muted_color || defaultConfig.muted_color,
+              set: (v) => { config.muted_color = v; window.elementSdk.setConfig({ muted_color: v }); }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["shop_name", config.shop_name || defaultConfig.shop_name],
+          ["tagline", config.tagline || defaultConfig.tagline],
+          ["banner_text", config.banner_text || defaultConfig.banner_text]
+        ])
+      });
+    }
+
+    // Initial render
+    renderProducts('all');
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cd4d8f2c2f59a40',t:'MTc3MDk5MTE3OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
